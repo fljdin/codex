@@ -1,0 +1,10 @@
+{
+  "name": "codex-phonetics",
+  "version": "0.1.0",
+  "description": "French phonological/syllabic awareness game — phonetics engine",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
