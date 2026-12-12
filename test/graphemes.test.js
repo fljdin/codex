@@ -1,11 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { normalizeName, tokenizeGraphemes } from '../src/core/graphemes.js';
+import { normalizeName, splitNameIntoWords, tokenizeGraphemes } from '../src/core/graphemes.js';
 
 test('normalizeName', () => {
   assert.strictEqual(normalizeName('Pikachu'), 'PIKACHU');
   assert.strictEqual(normalizeName('Salamèche'), 'SALAMÈCHE');
   assert.strictEqual(normalizeName(''), '');
+});
+
+test('splitNameIntoWords', () => {
+  assert.deepStrictEqual(splitNameIntoWords('M. Mime'), ['M', 'MIME']);
+  assert.deepStrictEqual(splitNameIntoWords('Nidoran♀'), ['NIDORAN']);
+  assert.deepStrictEqual(splitNameIntoWords('Pikachu'), ['PIKACHU']);
+  assert.deepStrictEqual(splitNameIntoWords('  ...  '), []);
+  assert.deepStrictEqual(splitNameIntoWords(null), []);
 });
 
 test('tokenizeGraphemes', () => {

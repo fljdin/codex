@@ -12,9 +12,9 @@
  * No DOM, no dependencies. Node ≥18; testable via node:test.
  */
 
-import { VOWELS_SIMPLE, normalizeName, tokenizeGraphemes } from './graphemes.js';
+import { VOWELS_SIMPLE, normalizeName, splitNameIntoWords, tokenizeGraphemes } from './graphemes.js';
 
-export { normalizeName, tokenizeGraphemes } from './graphemes.js';
+export { normalizeName, splitNameIntoWords, tokenizeGraphemes } from './graphemes.js';
 
 // difficulty levels: difficulty number, key, label
 export const DIFFICULTY_LEVELS = [
@@ -43,7 +43,8 @@ const VALID_ONSETS = new Set([
  * the previous coda. This avoids double-counting consonants. A word-final `E`
  * is silent and merged into the preceding syllable (MÈ+CHE → MÈCHE,
  * ZAR+RE → ZARRE), and a nasal digraph followed by a vowel is denasalized in
- * the tokenizer (ONIX → O|NIX).
+ * the tokenizer (ONIX → O|NIX). A multi-word name is split into letter-words
+ * that are syllabified independently (M. Mime → MIME).
  *
  * Heuristic approximation, not exact phonology. Known limitations:
  * - Only the word-final `E` is handled as silent; other silent letters
@@ -59,10 +60,16 @@ const VALID_ONSETS = new Set([
  * @returns {Array<string>} array of uppercase syllable units
  */
 export function splitPhonemes(name) {
-  const normalized = normalizeName(name);
-  if (!normalized) return [];
+  return splitNameIntoWords(name).flatMap(splitWord);
+}
 
-  const tokens = tokenizeGraphemes(normalized);
+/**
+ * Syllabify a single normalized word.
+ * @param {string} word Normalized uppercase word (letters + accents only)
+ * @returns {Array<string>} syllable units for that word
+ */
+function splitWord(word) {
+  const tokens = tokenizeGraphemes(word);
   if (tokens.length === 0) return [];
 
   // Positions of vowel nuclei within the token stream
@@ -109,9 +116,11 @@ export function splitPhonemes(name) {
     return [...onset, nucleus, ...coda].map(t => t.char).join('');
   });
 
-  // Silent word-final `E`: merge it into the preceding syllable.
+  // Silent word-final `E`: merge it into the preceding syllable, but only when
+  // `E` is truly final (no trailing consonant coda, e.g. Ronflex → RON|FLEX).
   const lastNucleus = tokens[nuclei[nuclei.length - 1]];
-  if (syllables.length > 1 && lastNucleus.char === 'E') {
+  const isFinalToken = nuclei[nuclei.length - 1] === tokens.length - 1;
+  if (syllables.length > 1 && isFinalToken && lastNucleus.char === 'E') {
     syllables[syllables.length - 2] += syllables.pop();
   }
 

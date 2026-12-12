@@ -39,6 +39,42 @@ test('splitPhonemes - Onix (denasalized before vowel)', () => {
   assert.deepStrictEqual(result, ['O', 'NIX']);
 });
 
+test('splitPhonemes - Gen-1 corpus', () => {
+  const corpus = {
+    Caninos: ['CA', 'NI', 'NOS'],
+    Rondoudou: ['RON', 'DOU', 'DOU'],
+    Magicarpe: ['MA', 'GI', 'CARPE'],
+    Kabuto: ['KA', 'BU', 'TO'],
+    Évoli: ['É', 'VO', 'LI']  // accents preserved
+  };
+  for (const [name, expected] of Object.entries(corpus)) {
+    assert.deepStrictEqual(splitPhonemes(name), expected, name);
+  }
+});
+
+test('splitPhonemes - coda after final E means E is not silent', () => {
+  // Ronflex ends in X, so the E is retained (RON|FLEX, not RONFLEX)
+  const result = splitPhonemes('Ronflex');
+  assert.deepStrictEqual(result, ['RON', 'FLEX']);
+});
+
+test('splitPhonemes - multi-word name syllabifies per word', () => {
+  // "M." has no vowel and is dropped; "Mime" → MIME
+  assert.deepStrictEqual(splitPhonemes('M. Mime'), ['MIME']);
+});
+
+test('splitPhonemes - gender symbol is dropped', () => {
+  assert.deepStrictEqual(splitPhonemes('Nidoran♀'), ['NI', 'DO', 'RAN']);
+});
+
+test('splitPhonemes - empty / invalid input', () => {
+  assert.deepStrictEqual(splitPhonemes(''), []);
+  assert.deepStrictEqual(splitPhonemes('   '), []);
+  assert.deepStrictEqual(splitPhonemes('...'), []);
+  assert.deepStrictEqual(splitPhonemes(null), []);
+  assert.deepStrictEqual(splitPhonemes(undefined), []);
+});
+
 test('classifyUnit - single vowel', () => {
   const result = classifyUnit('A');
   assert.strictEqual(result.difficulty, 1);

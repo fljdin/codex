@@ -53,6 +53,21 @@ export function normalizeName(name) {
 }
 
 /**
+ * Split a possibly multi-word name into normalized, non-empty letter words.
+ * Non-letter separators (spaces, punctuation, gender symbols) delimit words,
+ * so "M. Mime" → ["M", "MIME"] and "Nidoran♀" → ["NIDORAN"].
+ * @param {string} name
+ * @returns {string[]} normalized uppercase words
+ */
+export function splitNameIntoWords(name) {
+  if (!name || typeof name !== 'string') return [];
+  return name
+    .split(/[^A-Za-zÀ-ÖØ-öø-ÿ]+/u)  // split on non-letters (keeps accents)
+    .map(normalizeName)
+    .filter(Boolean);
+}
+
+/**
  * Tokenize a name into grapheme units, respecting digraphs.
  * Uses longest-match for digraphs (3-letter, then 2-letter, then 1-letter).
  *
