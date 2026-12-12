@@ -31,7 +31,7 @@ export const DIFFICULTY_LEVELS = [
 // Used by the maximal-onset rule. Extend as the corpus grows.
 const VALID_ONSETS = new Set([
   'BR', 'BL', 'PR', 'PL', 'TR', 'DR', 'KR', 'CR', 'GR', 'GL',
-  'FR', 'FL', 'VR', 'CL', 'CHR'
+  'FR', 'FL', 'VR', 'CL', 'CHR', 'TW'
 ]);
 
 /**

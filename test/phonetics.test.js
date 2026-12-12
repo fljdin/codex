@@ -39,6 +39,39 @@ test('splitPhonemes - Onix (denasalized before vowel)', () => {
   assert.deepStrictEqual(result, ['O', 'NIX']);
 });
 
+test('splitPhonemes - OO / OEU nuclei and contextual Y', () => {
+  assert.deepStrictEqual(splitPhonemes('Roucool'), ['ROU', 'COOL']);
+  assert.deepStrictEqual(splitPhonemes('Noeunoeuf'), ['NOEU', 'NOEUF']);
+  assert.deepStrictEqual(splitPhonemes('Kokiyas'), ['KO', 'KI', 'YAS']);
+  assert.deepStrictEqual(splitPhonemes('Poissoroy'), ['POIS', 'SO', 'ROY']);
+  assert.deepStrictEqual(splitPhonemes('Mewtwo'), ['MEW', 'TWO']);
+});
+
+test('splitPhonemes - Y stays a vowel when followed by a consonant', () => {
+  assert.deepStrictEqual(splitPhonemes('Ponyta'), ['PO', 'NY', 'TA']);
+  assert.deepStrictEqual(splitPhonemes('Tygnon'), ['TY', 'GNON']);
+});
+
+test('splitPhonemes - EE / IA / ION nuclei', () => {
+  assert.deepStrictEqual(splitPhonemes('Nidoqueen'), ['NI', 'DO', 'QUEEN']);
+  assert.deepStrictEqual(splitPhonemes('Papilusion'), ['PA', 'PI', 'LU', 'SION']);
+  assert.deepStrictEqual(splitPhonemes('Léviator'), ['LÉ', 'VIA', 'TOR']);
+  assert.deepStrictEqual(splitPhonemes('Piafabec'), ['PIA', 'FA', 'BEC']);
+  assert.deepStrictEqual(splitPhonemes('Rafflesia'), ['RAF', 'FLE', 'SIA']);
+  assert.deepStrictEqual(splitPhonemes('Miaouss'), ['MIA', 'OUSS']);
+  assert.deepStrictEqual(splitPhonemes('Persian'), ['PER', 'SIAN']);
+  assert.deepStrictEqual(splitPhonemes('Otaria'), ['O', 'TA', 'RIA']);
+});
+
+test('splitPhonemes - IO stays hiatus before TR / DR (no blanket IO digraph)', () => {
+  assert.deepStrictEqual(splitPhonemes('Triopikeur'), ['TRI', 'O', 'PI', 'KEUR']);
+  assert.deepStrictEqual(splitPhonemes('Dodrio'), ['DO', 'DRI', 'O']);
+});
+
+test('splitPhonemes - IER nucleus (silent final r)', () => {
+  assert.deepStrictEqual(splitPhonemes('Chrysacier'), ['CHRY', 'SA', 'CIER']);
+});
+
 test('splitPhonemes - Gen-1 corpus', () => {
   const corpus = {
     Caninos: ['CA', 'NI', 'NOS'],

@@ -7,9 +7,11 @@
  * No DOM, no dependencies. Node ≥18.
  */
 
-// vowel sets (including accented forms)
+// vowel sets (including accented forms).
+// NOTE: `Y` is intentionally excluded here — its vowel/consonant role is
+// context-sensitive and resolved in tokenizeGraphemes (see below).
 export const VOWELS_SIMPLE = new Set([
-  'A', 'E', 'I', 'O', 'U', 'Y',
+  'A', 'E', 'I', 'O', 'U',
   'É', 'È', 'Ê', 'Ë',
   'À', 'Â', 'Ä',
   'Î', 'Ï',
@@ -18,9 +20,9 @@ export const VOWELS_SIMPLE = new Set([
   'Ÿ'
 ]);
 
-// vowel digraphs: EAU, OU, OI, AI, etc. (each = one nucleus)
+// vowel digraphs / trigraphs: EAU, OU, OI, AI, etc. (each = one nucleus)
 export const VOWEL_DIGRAPHS = new Set([
-  'EAU', 'OI', 'OU', 'AI', 'EI', 'AU', 'EU', 'OE',
+  'EAU', 'OEU', 'ION', 'IER', 'OI', 'OU', 'AI', 'EI', 'AU', 'EU', 'OE', 'OO', 'EE', 'IA',
   'ON', 'AN', 'EN', 'IN', 'UN', 'ÎN'  // nasal vowels
 ]);
 
@@ -85,6 +87,7 @@ export function tokenizeGraphemes(unit) {
   const startsVowel = (pos) => {
     const ch = unit[pos];
     if (!ch) return false;
+    if (ch === 'Y') return true;  // Y can act as a vowel nucleus (for lookahead)
     if (VOWELS_SIMPLE.has(ch)) return true;
     return VOWEL_DIGRAPHS.has(unit.substring(pos, pos + 2))
       || VOWEL_DIGRAPHS.has(unit.substring(pos, pos + 3));
@@ -124,7 +127,18 @@ export function tokenizeGraphemes(unit) {
 
     // Single character
     const ch = unit[i];
-    if (VOWELS_SIMPLE.has(ch)) {
+    if (ch === 'Y') {
+      // Contextual `Y`:
+      // - before a vowel → consonant onset   (KOKIYAS → KI·YAS)
+      // - word-final after a vowel → consonant coda (POISSOROY → ROY)
+      // - elsewhere → vowel nucleus           (TYGNON → TY·GNON)
+      const next = unit[i + 1];
+      const prev = unit[i - 1];
+      const asConsonant =
+        (next !== undefined && startsVowel(i + 1)) ||
+        (next === undefined && prev !== undefined && VOWELS_SIMPLE.has(prev));
+      tokens.push({ char: 'Y', type: asConsonant ? 'cons' : 'vowel' });
+    } else if (VOWELS_SIMPLE.has(ch)) {
       tokens.push({ char: ch, type: 'vowel' });
     } else if (CONSONANTS.has(ch)) {
       tokens.push({ char: ch, type: 'cons' });

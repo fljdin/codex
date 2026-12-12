@@ -40,3 +40,13 @@ test('tokenizeGraphemes with vowel digraph', () => {
   assert.strictEqual(tokens[0].char, 'EAU');
   assert.strictEqual(tokens[0].type, 'vowel');
 });
+
+test('tokenizeGraphemes - contextual Y (consonant vs vowel)', () => {
+  const yas = tokenizeGraphemes('YAS');
+  assert.strictEqual(yas[0].char, 'Y');
+  assert.strictEqual(yas[0].type, 'cons');  // before a vowel
+
+  const ygnon = tokenizeGraphemes('TYGNON');
+  const y = ygnon.find((t) => t.char === 'Y');
+  assert.strictEqual(y.type, 'vowel');      // before a consonant
+});
