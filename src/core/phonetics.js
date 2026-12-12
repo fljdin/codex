@@ -27,26 +27,31 @@ export const DIFFICULTY_LEVELS = [
   { level: 7, key: 'COMPLEX', label: 'Advanced (clusters, complex coda)' }
 ];
 
+// Valid French onset clusters (consonant + liquid), as joined grapheme strings.
+// Used by the maximal-onset rule. Extend as the corpus grows.
+const VALID_ONSETS = new Set([
+  'BR', 'BL', 'PR', 'PL', 'TR', 'DR', 'KR', 'CR', 'GR', 'GL',
+  'FR', 'FL', 'VR', 'CL', 'CHR'
+]);
+
 /**
  * Split a Pokémon name into syllabic units.
  *
- * Algorithm: locate vowel nuclei, then partition the consonants in each gap
- * between two nuclei exactly once — a single consonant is assigned to the next
- * onset (open syllable), while for a cluster the last consonant becomes the
- * next onset and the rest stay as the previous coda. This avoids the
- * double-counting that occurs when onsets are recomputed from the previous
- * nucleus. A word-final `E` nucleus is treated as silent and merged into the
- * preceding syllable (MÈ+CHE → MÈCHE, ZAR+RE → ZARRE).
+ * Algorithm: locate vowel nuclei, then partition every inter-nucleus gap once.
+ * The next onset takes the longest suffix that forms a valid French cluster
+ * (maximal onset: A|BRA), otherwise a single consonant; the remainder becomes
+ * the previous coda. This avoids double-counting consonants. A word-final `E`
+ * is silent and merged into the preceding syllable (MÈ+CHE → MÈCHE,
+ * ZAR+RE → ZARRE), and a nasal digraph followed by a vowel is denasalized in
+ * the tokenizer (ONIX → O|NIX).
  *
  * Heuristic approximation, not exact phonology. Known limitations:
- * - No maximal-onset rule: intervocalic clusters keep all-but-last as coda
- *   (e.g. "Abra" → AB|RA rather than A|BRA).
  * - Only the word-final `E` is handled as silent; other silent letters
  *   (final consonants, internal schwa) are not modeled.
- * - Nasal digraphs (ON/AN/EN/IN/UN) are always treated as one nucleus even
- *   before a vowel, so "Onix" → ON|IX instead of O|NIX.
- * - Double consonants are not unified as one grapheme, but the gap
- *   partition already keeps them together (BULBIZARRE → BUL|BI|ZARRE).
+ * - Maximal onset relies on a small allow-list (`VALID_ONSETS`); uncommon
+ *   clusters fall back to "all-but-last as coda".
+ * - Double consonants are not unified as one grapheme, but the gap partition
+ *   keeps them together (BULBIZARRE → BUL|BI|ZARRE).
  * Upgrade path: `SYLLABLE_OVERRIDES` per-name map, or a French hyphenation
  * library if the corpus grows beyond Gen-1.
  *
@@ -73,13 +78,24 @@ export function splitPhonemes(name) {
   const rightOnset = new Array(nuclei.length).fill(0);
 
   for (let g = 0; g < nuclei.length - 1; g++) {
-    const between = nuclei[g + 1] - nuclei[g] - 1;
-    if (between === 1) {
-      rightOnset[g + 1] = 1;
-    } else if (between >= 2) {
-      leftCoda[g] = between - 1;
-      rightOnset[g + 1] = 1;
+    const start = nuclei[g] + 1;
+    const end = nuclei[g + 1];           // exclusive
+    const count = end - start;
+    if (count === 0) continue;
+
+    // Maximal onset: prefer the longest valid cluster suffix (3 then 2 graphemes).
+    let onsetSize = 1;
+    if (count >= 3) {
+      const three = tokens.slice(end - 3, end).map(t => t.char).join('');
+      if (VALID_ONSETS.has(three)) onsetSize = 3;
     }
+    if (onsetSize === 1 && count >= 2) {
+      const two = tokens.slice(end - 2, end).map(t => t.char).join('');
+      if (VALID_ONSETS.has(two)) onsetSize = 2;
+    }
+
+    rightOnset[g + 1] = onsetSize;
+    leftCoda[g] = count - onsetSize;
   }
 
   // Leading consonants → first onset; trailing consonants → last coda

@@ -24,6 +24,11 @@ export const VOWEL_DIGRAPHS = new Set([
   'ON', 'AN', 'EN', 'IN', 'UN', 'ÎN'  // nasal vowels
 ]);
 
+// nasal vowel digraphs (subset of VOWEL_DIGRAPHS) — context-sensitive
+export const NASAL_DIGRAPHS = new Set([
+  'ON', 'AN', 'EN', 'IN', 'UN', 'ÎN'
+]);
+
 // consonants
 export const CONSONANTS = new Set([
   'B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M',
@@ -51,12 +56,24 @@ export function normalizeName(name) {
  * Tokenize a name into grapheme units, respecting digraphs.
  * Uses longest-match for digraphs (3-letter, then 2-letter, then 1-letter).
  *
+ * A nasal digraph (ON/AN/EN/IN/UN) immediately followed by a vowel is not
+ * nasal (denasalized at the morpheme boundary), so it is split into a simple
+ * vowel + consonant: "ONIX" → O·N·I·X (so it syllabifies as O|NIX).
+ *
  * @param {string} unit Normalized unit string
  * @returns {Array<{char: string, type: 'vowel'|'cons'}>} array of grapheme objects
  */
 export function tokenizeGraphemes(unit) {
   const tokens = [];
   let i = 0;
+
+  const startsVowel = (pos) => {
+    const ch = unit[pos];
+    if (!ch) return false;
+    if (VOWELS_SIMPLE.has(ch)) return true;
+    return VOWEL_DIGRAPHS.has(unit.substring(pos, pos + 2))
+      || VOWEL_DIGRAPHS.has(unit.substring(pos, pos + 3));
+  };
 
   while (i < unit.length) {
     // Try 3-letter digraph
@@ -73,7 +90,13 @@ export function tokenizeGraphemes(unit) {
     if (i + 2 <= unit.length) {
       const two = unit.substring(i, i + 2);
       if (VOWEL_DIGRAPHS.has(two)) {
-        tokens.push({ char: two, type: 'vowel' });
+        if (NASAL_DIGRAPHS.has(two) && startsVowel(i + 2)) {
+          // denasalized before a vowel: emit vowel + consonant
+          tokens.push({ char: two[0], type: 'vowel' });
+          tokens.push({ char: two[1], type: 'cons' });
+        } else {
+          tokens.push({ char: two, type: 'vowel' });
+        }
         i += 2;
         continue;
       }

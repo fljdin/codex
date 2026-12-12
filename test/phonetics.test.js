@@ -29,6 +29,16 @@ test('splitPhonemes - Carapuce', () => {
   assert.deepStrictEqual(result, ['CA', 'RA', 'PUCE']);
 });
 
+test('splitPhonemes - Abra (maximal onset)', () => {
+  const result = splitPhonemes('Abra');
+  assert.deepStrictEqual(result, ['A', 'BRA']);
+});
+
+test('splitPhonemes - Onix (denasalized before vowel)', () => {
+  const result = splitPhonemes('Onix');
+  assert.deepStrictEqual(result, ['O', 'NIX']);
+});
+
 test('classifyUnit - single vowel', () => {
   const result = classifyUnit('A');
   assert.strictEqual(result.difficulty, 1);
