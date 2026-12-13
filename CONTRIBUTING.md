@@ -18,6 +18,26 @@ Le moteur est constitué de **fonctions pures**, sans DOM ni dépendance runtime
 Conventions : code, identifiants et commentaires en **anglais** ; documentation
 linguistique en **français**.
 
+## Interface (Vite à la demande)
+
+Vite sert uniquement au développement de l'interface (Phase 2). Ce n'est **pas
+une dépendance du projet** : `bunx` le récupère à la demande, sans `node_modules`,
+version épinglée à `8.4.2` dans `package.json`.
+
+```bash
+bunx vite            # serveur de dev avec rechargement
+bunx vite build      # build statique dans dist/
+bunx vite preview    # sert le build localement
+
+bun run dev          # équivalent de bunx vite
+bun run build        # équivalent de bunx vite build
+bun run preview      # équivalent de bunx vite preview
+bun run test         # moteur (node --test)
+```
+
+En cas de montée de version, changer le numéro dans les scripts de
+`package.json` et dans ce document.
+
 ## Règles internes
 
 Les détails sont documentés directement dans le code — ne pas les dupliquer ici :

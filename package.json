@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "dev": "bunx vite@8.4.2",
+    "build": "bunx vite@8.4.2 build",
+    "preview": "bunx vite@8.4.2 preview",
     "test": "node --test"
   }
 }
