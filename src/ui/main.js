@@ -27,7 +27,7 @@ let roundToken = 0;
 const currentRound = () => session[roundIndex];
 
 function applySprite(url) {
-  view.sprite.alt = 'Pokémon mystère';
+  view.sprite.alt = '';
   if (url) {
     view.sprite.src = url;
   } else {
@@ -79,10 +79,12 @@ function handleChoose(choice) {
     audio.playSuccess();
     view.next.hidden = false;
     view.next.textContent = roundIndex === session.length - 1 ? 'Terminer' : 'Suivant';
+    view.next.focus();
   } else {
     renderFeedback(view, 'Essaie encore…', 'nudge');
     renderChoices(view, round, roundState, handleChoose);
     audio.playNudge();
+    findChoice(view, choice)?.focus();
   }
 }
 
@@ -95,20 +97,31 @@ async function handleNext() {
   if (roundIndex < session.length - 1) {
     roundIndex += 1;
     await showRound();
+    view.prompt.focus();
   } else {
     renderCompletion(view);
+    view.replay.focus();
   }
 }
 
-async function startGame() {
+function findChoice(view, choice) {
+  return Array.from(view.choices.children).find(
+    (button) => button.dataset.choice === choice,
+  );
+}
+
+async function startGame({ focusPrompt = false } = {}) {
   session = buildSession(GEN1_CORPUS, { level: 1 });
   roundIndex = 0;
   view.replay.disabled = true;
   await showRound();
   view.replay.disabled = false;
+  if (focusPrompt) {
+    view.prompt.focus();
+  }
 }
 
 view.next.addEventListener('click', handleNext);
-view.replay.addEventListener('click', startGame);
+view.replay.addEventListener('click', () => startGame({ focusPrompt: true }));
 
 startGame();

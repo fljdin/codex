@@ -5,11 +5,17 @@ export function renderProgress(view, index, total) {
 }
 
 export function renderPrompt(view, round) {
+  const spoken = round.prompt
+    .map(({ unit, hidden }) => (hidden ? 'syllabe manquante' : unit))
+    .join(', ');
+
+  view.prompt.setAttribute('aria-label', `Nom à compléter : ${spoken}`);
   view.prompt.replaceChildren(
     ...round.prompt.map(({ unit, hidden }) => {
       const span = document.createElement('span');
       span.className = hidden ? 'syllable is-hidden' : 'syllable';
       span.textContent = hidden ? '?' : unit;
+      span.setAttribute('aria-hidden', 'true');
       return span;
     }),
   );
@@ -22,11 +28,15 @@ export function renderChoices(view, round, state, onChoose) {
       button.type = 'button';
       button.className = 'choice';
       button.textContent = choice;
+      button.dataset.choice = choice;
       button.disabled = isSolved(state);
 
       if (state.selected === choice) {
-        button.classList.add(
-          state.status === STATUS.CORRECT ? 'is-correct' : 'is-wrong',
+        const correct = state.status === STATUS.CORRECT;
+        button.classList.add(correct ? 'is-correct' : 'is-wrong');
+        button.setAttribute(
+          'aria-label',
+          `${choice}, ${correct ? 'bonne réponse' : 'mauvaise réponse'}`,
         );
       }
 
@@ -44,9 +54,7 @@ export function renderFeedback(view, message, tone = '') {
 export function renderSolved(view, solved, name) {
   view.spriteWrapper.classList.toggle('is-silhouette', !solved);
   view.spriteWrapper.classList.toggle('is-revealed', solved);
-  if (solved && name) {
-    view.sprite.alt = name;
-  }
+  view.sprite.alt = solved && name ? name : '';
 }
 
 export function renderCompletion(view) {
