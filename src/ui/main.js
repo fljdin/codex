@@ -17,6 +17,8 @@ import './styles.css';
 const view = createView(document.querySelector('#app'));
 const audio = createAudio();
 
+document.addEventListener('pointerdown', () => audio.unlock(), { once: true, passive: true });
+
 let session = [];
 let roundIndex = 0;
 let roundState = null;
