@@ -3,12 +3,12 @@
 ## Vue d'ensemble
 
 **Codex** est un jeu d'éveil à la lecture (4–7 ans) basé sur l'analyse
-phonologique du français. Cette première phase bâtit un **moteur phonétique
-pur** : découpage des noms en syllabes et classification par niveau de
-difficulté (1–7).
+phonologique du français. Le moteur est validé sur le corpus des **151 Pokémon
+de première génération** (noms français).
 
-Le moteur est validé sur le corpus des **151 Pokémon de première génération**
-(noms français).
+## Jouer
+
+Le jeu est déployé sur GitHub Pages : <https://fljdin.github.io/codex/>
 
 ## Concepts linguistiques
 
@@ -54,11 +54,6 @@ français** (Jakobson, travaux sur le français).
 **Note importante :** Nous traitons les **digrammes consonantiques** (CH, PH,
 GN, QU, TH, WH) comme une seule consonne. Ainsi, CHU = CV = difficulté 2 (non
 pas difficulté 7).
-
-## Prochaines phases
-
-- **Phase 2** : UI single-screen (Pikachu, tiles).
-- **Phase 3** : Multi-Pokémon, niveaux 1–7.
 
 ## Contribuer
 
