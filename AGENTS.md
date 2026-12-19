@@ -17,7 +17,7 @@
 2. **Phase 2 (DONE):** Single-screen game — missing vowel (level 1), silhouette reveal, audio feedback, accessibility.
 3. **Phase 3 (NEXT):** Levels 2–7 and larger pool (reprise du MVP multi-écran from `notes.md` ou nouvelle architecture).
 
-**Deployment:** Static HTML+CSS+JS on GitHub Pages — <https://fljdin.github.io/codex/>. GitHub Actions builds with Vite (`bunx vite@8.4.2 build`) and publishes `dist/` to the `gh-pages` branch (`.github/workflows/deploy.yml`); `base: './'` in `vite.config.js`.
+**Deployment:** Static HTML+CSS+JS on GitHub Pages — <https://codex.fljd.in/>. GitHub Actions builds with Vite (`bunx vite@8.4.2 build`) and publishes `dist/` to the `gh-pages` branch (`.github/workflows/deploy.yml`); `base: './'` in `vite.config.js`.
 
 ## Phase 1: Phonetics Engine Architecture
 

@@ -53,7 +53,7 @@ En cas de montée de version, changer le numéro dans les scripts de
 ## Déploiement (GitHub Pages)
 
 Dépôt distant : <https://github.com/fljdin/codex.git> — site publié sur
-<https://fljdin.github.io/codex/>.
+<https://codex.fljd.in/>.
 
 - Chaque push sur `main` déclenche `.github/workflows/deploy.yml` : tests,
   build Vite, puis publication de `dist/` sur la branche orpheline `gh-pages`

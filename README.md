@@ -8,7 +8,7 @@ de première génération** (noms français).
 
 ## Jouer
 
-Le jeu est déployé sur GitHub Pages : <https://fljdin.github.io/codex/>
+Le jeu est déployé sur GitHub Pages : <https://codex.fljd.in/>
 
 ## Concepts linguistiques
 
