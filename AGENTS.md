@@ -2,7 +2,9 @@
 
 ## Current Status
 
-**Active Development:** Modular phonetics engine (pure `src/core/phonetics.js`, Node-testable via `node:test`).
+**Phase 2 complete:** single-screen "missing vowel" game (level 1 = `V`, 5 rounds, 16 eligible Gen-1 names), deployed on GitHub Pages. Engine and game logic are pure, Node-testable via `node:test` (211 tests).
+
+**Next:** Phase 3 — extend the game to levels 2–7 and a larger pool.
 
 **Reference:** `notes.md` (git-ignored) contains the monolithic MVP game (1888 lines). New architecture rebuilds in modules.
 
@@ -11,11 +13,11 @@
 **Codex** is a French phonological/syllabic awareness game for ages 4–7. 
 
 **Phases:**
-1. **Phase 1 (NOW):** Phonetics engine — split syllables, classify by difficulty (7 levels).
-2. **Phase 2 (NEXT):** Single-screen UI — one Pokémon (Pikachu), tile assembly game (PI-KA-CHU).
-3. **Phase 3 (FUTURE):** Multi-Pokémon game (reprise du MVP multi-écran from `notes.md` ou nouvelle architecture).
+1. **Phase 1 (DONE):** Phonetics engine — split syllables, classify by difficulty (7 levels).
+2. **Phase 2 (DONE):** Single-screen game — missing vowel (level 1), silhouette reveal, audio feedback, accessibility.
+3. **Phase 3 (NEXT):** Levels 2–7 and larger pool (reprise du MVP multi-écran from `notes.md` ou nouvelle architecture).
 
-**Deployment:** Static HTML+CSS+JS on GitHub Pages (Vite build in dev; native ES modules or bundle).
+**Deployment:** Static HTML+CSS+JS on GitHub Pages — <https://fljdin.github.io/codex/>. GitHub Actions builds with Vite (`bunx vite@8.4.2 build`) and publishes `dist/` to the `gh-pages` branch (`.github/workflows/deploy.yml`); `base: './'` in `vite.config.js`.
 
 ## Phase 1: Phonetics Engine Architecture
 
@@ -40,14 +42,20 @@
 - Silent letters, exceptions → optional per-name override map (`SYLLABLE_OVERRIDES`) when corpus grows.
 - Inline comments document heuristic limitations and upgrade paths.
 
-### Module Structure (Phase 1)
+### Module Structure
 
 ```
 src/core/phonetics.js      # Pure functions: splitPhonemes, classifyUnit, analyzeName
-                           # (no DOM, Node-importable, testable)
-test/phonetics.test.js     # node:test harness
-package.json               # { "type": "module", scripts: test }
-README.md                  # French: linguistic concepts, difficulty scale, limits
+src/core/graphemes.js      # Grapheme sets, normalizer, tokenizer
+src/data/gen1.js           # 151 Gen-1 entries: name, syllables, dexId, slug
+src/game/                  # Pure game logic: level, round, session, state
+src/services/              # Browser services: audio (Web Audio), sprite URLs
+src/ui/                    # DOM shell, renderers, main orchestration, styles
+test/                      # node:test harness (211 tests)
+index.html                 # Vite entry
+package.json               # { "type": "module", scripts: dev/build/preview/test }
+CONTRIBUTING.md            # French: architecture, Vite, deploy, workflow
+README.md                  # French: linguistic concepts, difficulty scale, game
 ```
 
 **Public API:**
@@ -100,7 +108,11 @@ Each Phase 1 pass is one **jj change**:
 
 ```bash
 # Run tests after each pass
-npm test    # or: node --test test/
+bun run test    # or: node --test
+
+# Build / preview the UI (Vite fetched on demand, pinned 8.4.2)
+bun run build
+bun run preview
 
 # See current change
 jj show @
@@ -124,29 +136,28 @@ jj op restore <operation-id>
 
 ## Style & Naming Conventions
 
-- **CSS:** Design tokens in `:root` (line 16); BEM-like naming (`.stage-card`, `.choice-tile`, `.pokeball-dot`)
-- **JS:** camelCase functions, `SCREAMING_SNAKE_CASE` for constants (`POKEMON_POOL`, `SESSION_SIZE=5`)
-- **Language:** French UI strings throughout; comments are English + French
+- **CSS:** Design tokens in `:root` (`src/ui/styles.css`); BEM-like naming (`.stage`, `.choice`, `.sprite-wrapper`, `.syllable.is-hidden`)
+- **JS:** camelCase functions, `SCREAMING_SNAKE_CASE` for constants (`LEVEL1_POOL`, `SESSION_SIZE=5`, `SUCCESS_FREQUENCIES`)
+- **Language:** French UI strings throughout; code/comments/identifiers English, docs French
+- **Documentation:** JSDoc English; `README.md`/`CONTRIBUTING.md` French
 
 ## Product Roadmap (Phases 1–3)
 
-### Phase 1 — Phonetics Engine (IN PROGRESS)
+### Phase 1 — Phonetics Engine (DONE)
 - Modular, testable syllable splitter + classifier (7 difficulty levels)
 - Pure functions, Node-importable, zero DOM
-- Status: 6 jj passes planned; each reviewed and committed independently
-- Delivery: `src/core/phonetics.js` + tests + French linguistic README
+- Delivery: `src/core/` + `src/data/gen1.js` + tests + French linguistic README
 
-### Phase 2 — Single-Screen UI (NEXT)
-- One Pokémon: Pikachu (PI-KA-CHU)
-- Tile-assembly game: child taps syllable tiles to reconstruct the name
-- Silhouette reveal on success + Web Audio feedback
-- Use Vite for dev (ES modules + hot reload) + static build for GitHub Pages
-- Delivery: `index.html` + `src/ui/` + `src/services/` + Vite build
+### Phase 2 — Single-Screen Game (DONE)
+- Level 1 (`V`) "missing vowel": one syllable hidden, 4 simple-vowel tiles
+- 16 eligible Gen-1 names (those containing `A`, `É` or `O`), session of 5 rounds
+- Silhouette + sprite preload before tiles, reveal on success, Web Audio success/nudge
+- Vite for dev/build; accessibility (`aria-label`, `aria-live`, `role`, focus management, reduced motion)
+- Delivery: `index.html` + `src/game/` + `src/services/` + `src/ui/` + `gh-pages` deployment
 
-### Phase 3 — Multi-Pokémon / Levels (FUTURE)
-- Extend Phase 1 phonetics: use all 7 difficulty levels for progressive challenge
-- Multiple Pokémon pool: 25+ Gen-1 names (from `notes.md`)
-- Multi-level progression: Difficulty 1→7 as the player advances
+### Phase 3 — Multi-Pokémon / Levels (NEXT)
+- Extend phonetics usage: use all 7 difficulty levels for progressive challenge
+- Larger Pokémon pool and multi-level progression: Difficulty 1→7
 - Optionally: return to multi-screen game flow (home, game, victory screens)
 - Deployment: GitHub Pages static + optional backend for telemetry
 
@@ -155,5 +166,5 @@ jj op restore <operation-id>
 - **Phonological classifiers:** See `classifyUnit()` and `DIFFICULTY_LEVELS` in `src/core/phonetics.js` for syllable structure rules
 - **Difficulty scale:** Documented in `README.md` (French); based on structural features (onset/nucleus/coda), not letter-pattern heuristics
 - **Linguistic model:** Heuristic approximation; true phonology requires grapheme→phoneme conversion + exceptions (marked for future)
-- **Accessibility:** To be added in Phase 2 UI (`aria-label`, `aria-live`, `role` attributes on tiles and feedback)
+- **Accessibility:** Implemented in `src/ui/view.js`, `src/ui/render.js`, `src/ui/main.js` and `src/ui/styles.css` (ARIA labels, live regions, focus flow, `prefers-reduced-motion`); no DOM tests (manual/a11y-tree verification)
 
